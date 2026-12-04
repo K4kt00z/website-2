@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wardrive by K4kt00z</title>
+<meta name="description" content="Logs the Wi-Fi networks an Android phone sees, with GPS, to WiGLE CSV files. Runs in Termux, no root.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">K4kt00z<span>.</span></a>
+<nav class="nav"><a href="index.html#work">Projects</a><a href="https://github.com/K4kt00z">GitHub</a></nav>
+</div></header>
+<main>
+<section class="band" style="padding-bottom:28px"><div class="wrap">
+<a class="back" href="index.html#work">&larr; All projects</a>
+<div class="phead">
+<div><h1>wardrive</h1><p class="lede">Logs the Wi-Fi networks an Android phone sees, with GPS, to WiGLE CSV files. Runs in Termux, no root.</p></div>
+<a class="btn" href="https://github.com/K4kt00z/wardrive"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
+</div>
+</div></section>
+<section class="wrap"><div class="plate art" data-art="wardrive"></div></section>
+<section class="band"><div class="wrap cols">
+<article class="prose"><h2>What it is</h2><p>A small Rust tool for wardriving with a phone. It reads Android's scan results through Termux:API, pairs each access point with a GPS fix taken within 10 seconds of hearing it, and writes WiGLE-format CSV. Optionally it copies each file to your own server over SSH while you drive; without those flags it never touches the network.</p><h2>Details that matter on the road</h2><ul><li>An AP gets a new row only when it is heard stronger than before, so the last row per MAC is the closest you got to it.</li><li>Rows are written and flushed one at a time: a crash loses at most one row.</li><li>Holds a wake lock, and stops cleanly on Ctrl-C, SIGTERM or the Termux session closing, with a final sync.</li><li>Restarts the GPS keep-alive only when fixes go stale.</li></ul><h2>Touch interface</h2><p><code>wardrive --tui</code> is a full-screen view for a phone held in portrait: GPS state, AP counts, scan age and sync state at the top, then the live list with signal bars and open networks highlighted. Sort, filter, pause, sync and quit are all buttons; tap an AP for its details and where it was strongest.</p><h2>Try it</h2><pre><code>pkg install rust termux-api openssh git
+cargo build --release
+./target/release/wardrive --tui</code></pre></article>
+<aside class="side"><dl><div><dt>Language</dt><dd>Rust</dd></div><div><dt>Runs on</dt><dd>Android, in Termux</dd></div><div><dt>Output</dt><dd>WiGLE CSV 1.6</dd></div><div><dt>Network</dt><dd>Offline unless SSH sync is on</dd></div><div><dt>Repository</dt><dd><a href="https://github.com/K4kt00z/wardrive">K4kt00z/wardrive</a></dd></div></dl><a class="btn" href="https://github.com/K4kt00z/wardrive"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source code</a></aside>
+</div></section>
+<nav class="wrap pager" aria-label="More projects">
+<a href="enchant-crack.html"><span>Previous</span>Enchant Cracker</a>
+<a href="wifang.html"><span>Next</span>wifang</a>
+</nav>
+</main>
+<footer class="foot"><div class="wrap"><span>K4kt00z</span><a href="https://github.com/K4kt00z">github.com/K4kt00z</a></div></footer>
+<script src="art.js"></script>
+</body>
+</html>
