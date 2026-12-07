@@ -265,6 +265,7 @@ def page(title, desc, body, current=""):
 {body}
 <footer class="foot"><div class="wrap"><span>{HANDLE}</span><a href="{GITHUB}">github.com/{HANDLE}</a></div></footer>
 <script src="art.js"></script>
+<script src="copy.js"></script>
 </body>
 </html>
 """

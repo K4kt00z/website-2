@@ -8,6 +8,6 @@ The HTML is generated. Edit the `PROJECTS` list in `build.py`, then run:
 python3 build.py
 ```
 
-`style.css` holds the styles and `art.js` draws each project's artwork. No build tools
+`style.css` holds the styles, `art.js` draws each project's artwork and `copy.js` adds a Copy button to code boxes. No build tools
 or dependencies are needed; open `index.html` or serve the folder (for example with
 GitHub Pages).
