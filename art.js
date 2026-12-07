@@ -105,10 +105,49 @@
       const hy = oy + hit * (cell + gap) - gap;
       o += `<rect x="${ox + 16 * (cell + gap) - gap / 2}" y="${hy}" width="${16 * (cell + gap) + gap}" height="${cell + gap * 2}" rx="4" fill="none" stroke="${ROSE}" stroke-width="2"/>`;
       return o;
+    },
+
+    // bluemap-scrape: a top-down tile pyramid; rendered tiles split into smaller ones, finds marked in rose
+    bluemap(W, H, r) {
+      let o = '';
+      const size = Math.max(40, Math.min(W, H) / 3.2);
+      const split = (x, y, s, depth) => {
+        if (r() > 0.55 + depth * 0.1 && depth < 3 && s > 12) {
+          const h = s / 2;
+          split(x, y, h, depth + 1); split(x + h, y, h, depth + 1); split(x, y + h, h, depth + 1); split(x + h, y + h, h, depth + 1);
+          return;
+        }
+        const rendered = r() < 0.75;
+        o += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${s - 3}" height="${s - 3}" rx="2" fill="${rendered ? DUSK : 'none'}" fill-opacity="${0.12 + depth * 0.1}" stroke="${DUSK}" stroke-opacity="${rendered ? 0.6 : 0.25}"/>`;
+        if (rendered && depth >= 2 && r() < 0.18) {
+          const cx = x + s / 2, cy = y + s / 2, m = Math.min(7, s / 3);
+          o += `<path d="M${cx} ${cy - m} L${cx + m} ${cy} L${cx} ${cy + m} L${cx - m} ${cy} Z" fill="${r() < 0.5 ? ROSE : INK}"/>`;
+        }
+      };
+      const ox = (W % size) / 2 - size / 2, oy = (H % size) / 2 - size / 2;
+      for (let y = oy; y < H; y += size) for (let x = ox; x < W; x += size) split(x, y, size, 0);
+      return o;
+    },
+
+    // mdm-flatpak: parallel downloads as progress bars running into a package
+    mdm(W, H, r) {
+      let o = '';
+      const rows = Math.max(5, Math.floor(H / 34)), rh = H / rows, bx = W * 0.72, bw = Math.min(W * 0.2, H * 0.5);
+      for (let i = 0; i < rows; i++) {
+        const y = i * rh + rh / 2, len = bx - 24 - W * 0.06, fill = 0.15 + r() * 0.85, done = fill > 0.93;
+        o += `<rect x="${W * 0.06}" y="${y - 5}" width="${len}" height="10" rx="5" fill="${DUSK}" opacity=".25"/>`;
+        o += `<rect x="${W * 0.06}" y="${y - 5}" width="${len * (done ? 1 : fill)}" height="10" rx="5" fill="${done ? ROSE : DUSK}" opacity="${done ? 0.95 : 0.8}"/>`;
+      }
+      const by = H / 2 - bw / 2;
+      o += `<rect x="${bx}" y="${by + bw * 0.18}" width="${bw}" height="${bw * 0.82}" rx="8" fill="#120a16" stroke="${INK}" stroke-width="2.5"/>`;
+      o += `<path d="M${bx} ${by + bw * 0.18} L${bx + bw * 0.14} ${by} L${bx + bw * 0.86} ${by} L${bx + bw} ${by + bw * 0.18}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      const ax = bx + bw / 2, ay = by + bw * 0.34, al = bw * 0.38;
+      o += `<path d="M${ax} ${ay} L${ax} ${ay + al} M${ax - al * 0.4} ${ay + al * 0.6} L${ax} ${ay + al} L${ax + al * 0.4} ${ay + al * 0.6}" fill="none" stroke="${ROSE}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return o;
     }
   };
 
-  const seeds = { wifang: 7, wardrive: 41, techscan: 1234, comet: 99, enchant: 2024 };
+  const seeds = { wifang: 7, wardrive: 41, techscan: 1234, comet: 99, enchant: 2024, bluemap: 77, mdm: 512 };
 
   for (const box of document.querySelectorAll('[data-art]')) {
     const key = box.dataset.art, make = arts[key];

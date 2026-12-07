@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mdm-flatpak by K4kt00z</title>
+<meta name="description" content="Flatpak packaging for Mister Download Manager, built from source with working browser integration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">K4kt00z<span>.</span></a>
+<nav class="nav"><a href="index.html#work">Projects</a><a href="https://github.com/K4kt00z">GitHub</a></nav>
+</div></header>
+<main>
+<section class="band" style="padding-bottom:28px"><div class="wrap">
+<a class="back" href="index.html#work">&larr; All projects</a>
+<div class="phead">
+<div><h1>mdm-flatpak</h1><p class="lede">Flatpak packaging for Mister Download Manager, built from source with working browser integration.</p></div>
+<a class="btn" href="https://github.com/K4kt00z/mdm-flatpak"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
+</div>
+</div></section>
+<section class="wrap"><div class="plate art" data-art="mdm"></div></section>
+<section class="band"><div class="wrap cols">
+<article class="prose"><h2>What it is</h2><p>Mister Download Manager is a GPL-3.0 download manager written in Rust. This repo packages it as a Flatpak. There are two manifests: one builds from source at the <code>v0.5.2</code> tag, offline, with about 1,000 crates listed from upstream's <code>Cargo.lock</code>; the other repackages the official release tarball, pinned by its SHA-256, and builds in a minute.</p><h2>Browser integration through the sandbox</h2><p>MDM's browser extension talks to the app through a native messaging host that the browser starts itself, outside any sandbox. A roughly 70-line patch makes that work in a Flatpak:</p><ul><li>The helper writes a launcher script to a path that is the same inside and outside the sandbox, and the browser's host manifest names it.</li><li>Manifests for Chromium-based browsers go to the host's <code>~/.config</code>, not the app's own.</li><li>The sandbox gets write access to just the native messaging folders of Firefox, LibreWolf, Chrome, Chromium, Edge, Brave and Vivaldi, never the browser profiles.</li></ul><p>If MDM isn't running when a download arrives, the helper starts it. The patch does nothing outside a Flatpak and is meant to go upstream.</p><h2>Fitting in with Flatpak</h2><ul><li>Permissions are kept narrow and each one is justified: network, display, sound, <code>~/Downloads</code>, notifications, tray icon and staying awake during downloads.</li><li>MDM's self-updater would try to replace files in the read-only <code>/app</code>; a tiny <code>pacman</code> stand-in makes it hand updates to <code>flatpak update</code>.</li><li>Both manifests carry data for flatpak-external-data-checker, so new upstream versions are picked up.</li></ul><h2>Tested</h2><p>Both manifests build. The source build passes <code>desktop-file-validate</code> and <code>appstreamcli validate</code>, downloads a 48 MB file with a matching SHA-256, starts its GUI with no errors, and a scripted browser exchanged real native messaging frames with it, including starting MDM when it was closed.</p><h2>Try it</h2><pre><code>flatpak-builder --user --install --force-clean --install-deps-from=flathub build-dir io.github.anefzaoui.MisterDownloadManager.yml
+flatpak run io.github.anefzaoui.MisterDownloadManager</code></pre></article>
+<aside class="side"><dl><div><dt>Packages</dt><dd>Mister Download Manager 0.5.2</dd></div><div><dt>Runtime</dt><dd>GNOME 51</dd></div><div><dt>Arch</dt><dd>x86_64</dd></div><div><dt>Built with</dt><dd>flatpak-builder</dd></div><div><dt>Repository</dt><dd><a href="https://github.com/K4kt00z/mdm-flatpak">K4kt00z/mdm-flatpak</a></dd></div></dl><a class="btn" href="https://github.com/K4kt00z/mdm-flatpak"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source code</a></aside>
+</div></section>
+<nav class="wrap pager" aria-label="More projects">
+<a href="bluemap-scrape.html"><span>Previous</span>bluemap-scrape</a>
+<a href="wifang.html"><span>Next</span>wifang</a>
+</nav>
+</main>
+<footer class="foot"><div class="wrap"><span>K4kt00z</span><a href="https://github.com/K4kt00z">github.com/K4kt00z</a></div></footer>
+<script src="art.js"></script>
+</body>
+</html>

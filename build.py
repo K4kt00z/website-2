@@ -164,11 +164,80 @@ PROJECTS = [
         ],
         "code": "pkg install rust termux-api openssh git\ncargo build --release\n./target/release/wardrive --tui",
     },
-]
-
-EARLY = [
-    ("bluemap-scrape", "On GitHub &rarr;"),
-    ("mdm-flatpak", "On GitHub &rarr;"),
+    {
+        "slug": "bluemap-scrape",
+        "repo": "bluemap-scrape",
+        "art": "bluemap",
+        "name": "bluemap-scrape",
+        "tagline": "Downloads BlueMap web maps of Minecraft servers and decodes their tiles into block positions, spawners and chests.",
+        "facts": [("Language", "Python 3.9+"), ("Dependencies", "None (Pillow optional)"), ("Interfaces", "CLI and library"), ("Licence", "GPL-3.0")],
+        "tags": ["Python", "BlueMap", "Minecraft", "File formats"],
+        "body": [
+            ("What it is", [
+                "BlueMap renders a Minecraft world into a 3D web map. bluemap-scrape downloads such a map and decodes its hires "
+                "tiles (BlueMap's <code>.prbm</code> format) back into a list of block faces: world position, texture, direction, "
+                "sky light and block light. From that you can count exposed ores, find lit rooms with no sky light, or list every "
+                "spawner and chest the map shows.",
+            ]),
+            ("Downloading only what exists", [
+                "Instead of probing the whole grid, the scraper walks down BlueMap's lowres pyramid: each lowres tile marks which "
+                "tiles one level below were rendered, so every hires tile can be predicted before it is requested. On the official "
+                "demo map that was exact, with no tiles missed and no requests wasted.",
+                "Downloads keep BlueMap's own layout, resume where they stopped, and can be limited to an area (<code>--bbox</code>), "
+                "to lowres only, or to the N tiles nearest the spawn, with worker and delay settings to stay polite to the server.",
+            ]),
+            ("Spawners and containers", [[
+                "While downloading, every tile is checked for spawners and trial spawners, written to <code>spawners.csv</code>.",
+                "Chests, barrels, shulker boxes, hoppers, furnaces and other containers go to <code>containers.csv</code>, with double chests and shulker colours marked.",
+                "Separate runs add up, and <code>bluemap-scrape find</code> rebuilds both lists from tiles already on disk.",
+                "What it can't see: chest contents and spawner mob types, which BlueMap doesn't store, and most of the overworld below y=55, which BlueMap's cave removal drops.",
+            ]]),
+            ("Decoding", [
+                "BlueMap writes each face as two triangles; the decoder pairs them back into quads and finds the block that owns "
+                "each face from its centre and normal. That is exact for full cubes. It follows BlueMap's own writer and the web "
+                "app's loader, and works as a library as well as a CLI.",
+            ]),
+        ],
+        "code": "pip install -e .\nbluemap-scrape download https://example.org/bluemap/ --map overworld --bbox -1000 -1000 1000 1000\nbluemap-scrape decode tiles/0/**/*.prbm --textures textures.json --texture '_ore$' --unique-blocks --format summary",
+    },
+    {
+        "slug": "mdm-flatpak",
+        "repo": "mdm-flatpak",
+        "art": "mdm",
+        "name": "mdm-flatpak",
+        "tagline": "Flatpak packaging for Mister Download Manager, built from source with working browser integration.",
+        "facts": [("Packages", "Mister Download Manager 0.5.2"), ("Runtime", "GNOME 51"), ("Arch", "x86_64"), ("Built with", "flatpak-builder")],
+        "tags": ["Flatpak", "Linux", "Rust", "Packaging"],
+        "body": [
+            ("What it is", [
+                "Mister Download Manager is a GPL-3.0 download manager written in Rust. This repo packages it as a Flatpak. "
+                "There are two manifests: one builds from source at the <code>v0.5.2</code> tag, offline, with about 1,000 crates "
+                "listed from upstream's <code>Cargo.lock</code>; the other repackages the official release tarball, pinned by its "
+                "SHA-256, and builds in a minute.",
+            ]),
+            ("Browser integration through the sandbox", [
+                "MDM's browser extension talks to the app through a native messaging host that the browser starts itself, outside "
+                "any sandbox. A roughly 70-line patch makes that work in a Flatpak:",
+                [
+                    "The helper writes a launcher script to a path that is the same inside and outside the sandbox, and the browser's host manifest names it.",
+                    "Manifests for Chromium-based browsers go to the host's <code>~/.config</code>, not the app's own.",
+                    "The sandbox gets write access to just the native messaging folders of Firefox, LibreWolf, Chrome, Chromium, Edge, Brave and Vivaldi, never the browser profiles.",
+                ],
+                "If MDM isn't running when a download arrives, the helper starts it. The patch does nothing outside a Flatpak and is meant to go upstream.",
+            ]),
+            ("Fitting in with Flatpak", [[
+                "Permissions are kept narrow and each one is justified: network, display, sound, <code>~/Downloads</code>, notifications, tray icon and staying awake during downloads.",
+                "MDM's self-updater would try to replace files in the read-only <code>/app</code>; a tiny <code>pacman</code> stand-in makes it hand updates to <code>flatpak update</code>.",
+                "Both manifests carry data for flatpak-external-data-checker, so new upstream versions are picked up.",
+            ]]),
+            ("Tested", [
+                "Both manifests build. The source build passes <code>desktop-file-validate</code> and <code>appstreamcli validate</code>, "
+                "downloads a 48 MB file with a matching SHA-256, starts its GUI with no errors, and a scripted browser exchanged real "
+                "native messaging frames with it, including starting MDM when it was closed.",
+            ]),
+        ],
+        "code": "flatpak-builder --user --install --force-clean --install-deps-from=flathub build-dir io.github.anefzaoui.MisterDownloadManager.yml\nflatpak run io.github.anefzaoui.MisterDownloadManager",
+    },
 ]
 
 GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
@@ -216,12 +285,11 @@ def card(p, wide=False):
 
 def index():
     cards = card(PROJECTS[0], wide=True) + "".join(card(p) for p in PROJECTS[1:])
-    early = "".join(f'<a href="{GITHUB}/{r}"><span>{r}</span><small>{s}</small></a>' for r, s in EARLY)
     body = f"""<main>
 <section class="band"><div class="wrap hero">
 <div>
 <h1>Hi, I'm {HANDLE}.</h1>
-<p class="lede">I build tools that sit close to the hardware or deep inside a game: Wi-Fi drivers rewritten in userland Python, Rust programs for crawling the web and mapping networks from a phone, and Minecraft mods that model the game's internals exactly.</p>
+<p class="lede">I build tools that sit close to the hardware or deep inside a game: Wi-Fi drivers rewritten in userland Python, Rust programs for crawling the web and mapping networks from a phone, Minecraft mods and map tools that dig into the game's internals, and Linux packaging.</p>
 </div>
 <div class="facts">
 <div class="fact"><b>25</b><span>Wi-Fi chipsets driven by wifang</span></div>
@@ -229,16 +297,12 @@ def index():
 <div class="fact"><b>60</b><span>modules in Comet Client</span></div>
 </div>
 </div></section>
-<section class="band" id="work" style="padding-top:0"><div class="wrap">
+<section class="band" id="work" style="padding-top:0;padding-bottom:clamp(48px,6vw,96px)"><div class="wrap">
 <h2>Projects</h2>
 <div class="grid">{cards}</div>
 </div></section>
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Just started</h2>
-<div class="early">{early}</div>
-</div></section>
 </main>"""
-    return page(f"{HANDLE}: projects", "Projects by " + HANDLE + ": Wi-Fi tools, a Rust search engine and Minecraft mods.", body, "home")
+    return page(f"{HANDLE}: projects", "Projects by " + HANDLE + ": Wi-Fi tools, a Rust search engine, Minecraft mods and Linux packaging.", body, "home")
 
 
 def project(i, p):
