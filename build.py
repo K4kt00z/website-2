@@ -206,7 +206,7 @@ PROJECTS = [
         "art": "mdm",
         "name": "mdm-flatpak",
         "tagline": "Flatpak packaging for Mister Download Manager, built from source with working browser integration.",
-        "facts": [("Packages", "Mister Download Manager 0.5.2"), ("Runtime", "GNOME 51"), ("Arch", "x86_64"), ("Built with", "flatpak-builder")],
+        "facts": [("Packages", "Mister Download Manager 0.5.2"), ("Runtime", "GNOME 51"), ("Arch", "x86_64"), ("Licence", "AGPL-3.0 (packaging)")],
         "tags": ["Flatpak", "Linux", "Rust", "Packaging"],
         "body": [
             ("What it is", [
